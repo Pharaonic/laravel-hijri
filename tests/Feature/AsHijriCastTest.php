@@ -1,12 +1,17 @@
 <?php
 
-namespace Pharaonic\Laravel\Hijri\Tests;
+declare(strict_types=1);
+
+namespace Pharaonic\Laravel\Hijri\Tests\Feature;
 
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\App;
+use InvalidArgumentException;
 use Pharaonic\Hijri\Hijri;
 use Pharaonic\Laravel\Hijri\Casts\AsHijri;
+use Pharaonic\Laravel\Hijri\Tests\TestCase;
 
 final class AsHijriCastTest extends TestCase
 {
@@ -113,6 +118,34 @@ final class AsHijriCastTest extends TestCase
         $this->expectException(InvalidFormatException::class);
 
         new Invoice(['due_date' => 'not a date']);
+    }
+
+    public function test_it_reads_a_numeric_value_as_a_unix_timestamp(): void
+    {
+        $invoice = (new Invoice)->setRawAttributes(['due_date' => 1710115200], true);
+
+        $this->assertInstanceOf(Hijri::class, $invoice->due_date);
+        $this->assertSame('2024-03-11', $invoice->due_date->toGregorian()->toDateString());
+    }
+
+    public function test_it_explains_an_unreadable_value_in_english(): void
+    {
+        App::setLocale('en');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The due_date attribute cannot be read as a Hijri date from a value of type bool.');
+
+        (new Invoice)->setRawAttributes(['due_date' => true], true)->due_date;
+    }
+
+    public function test_it_explains_an_unreadable_value_in_arabic(): void
+    {
+        App::setLocale('ar');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('لا يمكن قراءة الحقل due_date كتاريخ هجري من قيمة من النوع bool.');
+
+        (new Invoice)->setRawAttributes(['due_date' => true], true)->due_date;
     }
 
     /**
