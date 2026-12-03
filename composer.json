@@ -22,22 +22,23 @@
         }
     ],
     "support": {
+        "docs": "https://pharaonic.dev/packages/laravel/hijri",
         "issues": "https://github.com/Pharaonic/laravel-hijri/issues",
-        "source": "https://github.com/Pharaonic/laravel-hijri",
-        "docs": "https://pharaonic.dev/packages/laravel/hijri"
+        "source": "https://github.com/Pharaonic/laravel-hijri"
     },
     "require": {
         "php": ">=8.2 <8.5",
         "illuminate/contracts": "^11.0",
         "illuminate/support": "^11.0",
+        "illuminate/translation": "^11.0",
         "illuminate/view": "^11.0",
         "pharaonic/php-hijri": "~8.2.4 || ~8.3.4 || ~8.4.4"
     },
     "require-dev": {
         "laravel/pint": "^1.20",
         "orchestra/testbench": "^9.0",
-        "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^10.5 || ^11.0"
+        "phpstan/phpstan": "^2.1.1",
+        "phpunit/phpunit": "^10.5.62 || ^11.5.50"
     },
     "autoload": {
         "psr-4": {
@@ -57,24 +58,32 @@
         }
     },
     "scripts": {
-        "test": "phpunit",
-        "analyse": "phpstan analyse --no-progress",
-        "style": "pint --test",
-        "format": "pint",
+        "test": "@php vendor/bin/phpunit",
+        "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",
+        "format": "@php vendor/bin/pint",
+        "format:check": "@php vendor/bin/pint --test",
+        "security": "@composer audit",
         "check": [
-            "@style",
+            "@composer validate --strict",
+            "@format:check",
             "@analyse",
-            "@test"
+            "@test",
+            "@security"
         ]
     },
     "config": {
-        "sort-packages": true,
+        "audit": {
+            "abandoned": "report"
+        },
         "policy": {
             "advisories": {
-                "block": false
+                "block": false,
+                "ignore": {
+                    "laravel/framework": "No fixed release within Laravel 11; the application chooses the framework release."
+                }
             }
-        }
+        },
+        "sort-packages": true
     },
-    "minimum-stability": "stable",
     "prefer-stable": true
 }
