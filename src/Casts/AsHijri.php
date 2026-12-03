@@ -1,9 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Hijri\Casts;
 
+use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Contracts\Database\Eloquent\SerializesCastableAttributes;
+use Illuminate\Support\Facades\Lang;
+use InvalidArgumentException;
 use Pharaonic\Hijri\Hijri;
 
 /**
@@ -29,6 +35,17 @@ final class AsHijri implements CastsAttributes, SerializesCastableAttributes
     {
         if ($value === null || $value === '') {
             return null;
+        }
+
+        // A numeric value is a Unix timestamp, as Carbon reads it.
+        if (is_int($value) || is_float($value)) {
+            $value = Carbon::parse($value);
+        }
+
+        if (! $value instanceof DateTimeInterface && ! is_string($value)) {
+            $message = Lang::get('hijri::exceptions.invalid_cast_value', ['key' => $key, 'type' => get_debug_type($value)]);
+
+            throw new InvalidArgumentException(is_string($message) ? $message : 'hijri::exceptions.invalid_cast_value');
         }
 
         return Hijri::fromGregorian($value);
