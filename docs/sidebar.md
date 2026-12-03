@@ -14,3 +14,5 @@
   - [Troubleshooting](#troubleshooting)
 - Community
   - [Contributors](#contributors)
+- Upgrades
+  - [Upgrade Guide](#upgrade-guide)
