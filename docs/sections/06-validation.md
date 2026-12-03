@@ -19,7 +19,8 @@ $request->validate([
 | `1445-09-01 14:30` | Passes |
 | `1445-02-30` | Fails (Safar has 29 days in the tabular calendar) |
 | `01/09/1445` | Fails (wrong format) |
-| `null`, `123`, blank string | Fails (not a non-empty string) |
+| `null`, `123` | Fails (not a string) |
+| Blank string (`''`, `'   '`) | Skipped by Laravel unless the field is `required` (see below) |
 
 The rule parses the value with `Carbon::parseHijri()`, so anything that passes can be converted the same way.
 
@@ -35,5 +36,5 @@ The message comes from the `hijri::validation.hijri_date` translation key:
 To change the wording, publish the translations (`--tag=hijri-translations`) and edit `lang/vendor/hijri/{locale}/validation.php`. See [Localization](#localization).
 
 :::info Nullable Fields
-The rule fails on an empty value. For optional fields, add `nullable` so Laravel skips the rule when the field is empty: `['nullable', new HijriDateRule()]`.
+Laravel only runs a rule object on a blank string when the field is `required`, so `['required', new HijriDateRule()]` rejects blank input and `[new HijriDateRule()]` alone lets it through. A present `null` still reaches the rule and fails, so add `nullable` for optional fields: `['nullable', new HijriDateRule()]`.
 :::
