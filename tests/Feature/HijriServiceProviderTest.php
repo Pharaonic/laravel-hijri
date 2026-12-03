@@ -76,7 +76,7 @@ final class HijriServiceProviderTest extends TestCase
         $base = str_replace('\\', '/', $this->app->basePath()).'/';
 
         $published = array_map(
-            static fn (string $path): string => str_replace([$base, '\\'], ['', '/'], $path),
+            static fn (string $path): string => str_replace($base, '', str_replace('\\', '/', $path)),
             array_values($paths)
         );
 
