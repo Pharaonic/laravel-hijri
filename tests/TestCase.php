@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Hijri\Tests;
 
 use Orchestra\Testbench\TestCase as Orchestra;
