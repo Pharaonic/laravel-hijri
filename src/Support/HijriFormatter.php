@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Hijri\Support;
 
 use DateTimeInterface;
@@ -23,6 +25,11 @@ final class HijriFormatter
         $hijri = Hijri::fromGregorian($date, null, $adjustment);
         $hijri->locale($locale ?? App::getLocale());
 
-        return $hijri->isoFormat($format ?? (string) Config::get('pharaonic.hijri.format', 'D MMMM YYYY'));
+        if ($format === null) {
+            $configured = Config::get('pharaonic.hijri.format', 'D MMMM YYYY');
+            $format = is_scalar($configured) || $configured === null ? (string) $configured : 'D MMMM YYYY';
+        }
+
+        return $hijri->isoFormat($format);
     }
 }
