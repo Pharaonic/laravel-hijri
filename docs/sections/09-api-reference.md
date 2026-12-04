@@ -32,7 +32,7 @@ Added to `Carbon\Carbon` (and so to `Illuminate\Support\Carbon`) by the `Pharaon
 | Class / Member | Description | Returns |
 | --- | --- | --- |
 | `HijriFormatter::format($date, ?string $format = null, ?string $locale = null, ?int $adjustment = null)` | Formats a Gregorian `DateTimeInterface` or string as Hijri. Returns `''` for `null` or `''`. Used by `@hijri` and `<x-hijri-date>`. | `string` |
-| `AsHijri::class` | Eloquent cast. Reads a Gregorian column as `Hijri`, stores Carbon, Gregorian strings or `Hijri` values as Gregorian, and serializes to `Y-m-d` Hijri. | `Pharaonic\Hijri\Hijri` or `null` |
+| `AsHijri::class` | Eloquent cast. Reads a Gregorian column as `Hijri`, stores Carbon, Gregorian strings or `Hijri` values as Gregorian, and serializes to `Y-m-d` Hijri. A stored value that is not a date string, a timestamp or a date throws `InvalidArgumentException` with the translated `hijri::exceptions.invalid_cast_value` message. | `Pharaonic\Hijri\Hijri` or `null` |
 | `new HijriDateRule()` | Validation rule for Hijri `YYYY-MM-DD[ HH:MM[:SS]]` strings. | `Illuminate\Contracts\Validation\Rule` |
 | `@hijri($date, $format, $locale, $adjustment)` | Blade directive that echoes `HijriFormatter::format()`, escaped. | Output |
 | `<x-hijri-date :date format locale adjustment />` | Blade component that renders `HijriFormatter::format()` inside `<time datetime="Y-m-d">`. Extra attributes go on the `<time>` element. | Output |
@@ -45,7 +45,7 @@ Namespaces: `Pharaonic\Laravel\Hijri\Casts\AsHijri`, `Pharaonic\Laravel\Hijri\Su
 | --- | --- |
 | Config key | `pharaonic.hijri` (`adjustment`, `format`) |
 | Config file | `config/pharaonic/hijri.php` |
-| Translation namespace | `hijri` (key `hijri::validation.hijri_date`) |
+| Translation namespace | `hijri` (keys `hijri::validation.hijri_date`, `hijri::exceptions.invalid_cast_value`) |
 | Config tags | `hijri-config`, `pharaonic-config` |
 | Translation tags | `hijri-translations`, `pharaonic-translations` |
 | All assets | `laravel-hijri`, `pharaonic` |

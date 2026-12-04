@@ -22,21 +22,22 @@
         }
     ],
     "support": {
+        "docs": "https://pharaonic.dev/packages/laravel/hijri",
         "issues": "https://github.com/Pharaonic/laravel-hijri/issues",
-        "source": "https://github.com/Pharaonic/laravel-hijri",
-        "docs": "https://pharaonic.dev/packages/laravel/hijri"
+        "source": "https://github.com/Pharaonic/laravel-hijri"
     },
     "require": {
         "php": ">=8.3 <8.6",
         "illuminate/contracts": "^13.0",
         "illuminate/support": "^13.0",
+        "illuminate/translation": "^13.0",
         "illuminate/view": "^13.0",
         "pharaonic/php-hijri": "~8.3.6 || ~8.4.6 || ~8.5.6"
     },
     "require-dev": {
         "laravel/pint": "^1.21",
         "orchestra/testbench": "^11.0",
-        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan": "^2.1.33",
         "phpunit/phpunit": "^12.5.8 || ^13.0"
     },
     "autoload": {
@@ -57,24 +58,29 @@
         }
     },
     "scripts": {
-        "test": "phpunit",
-        "analyse": "phpstan analyse --no-progress",
-        "style": "pint --test",
-        "format": "pint",
+        "test": "@php vendor/bin/phpunit",
+        "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",
+        "format": "@php vendor/bin/pint",
+        "format:check": "@php vendor/bin/pint --test",
+        "security": "@composer audit",
         "check": [
-            "@style",
+            "@composer validate --strict",
+            "@format:check",
             "@analyse",
-            "@test"
+            "@test",
+            "@security"
         ]
     },
     "config": {
-        "sort-packages": true,
+        "audit": {
+            "abandoned": "report"
+        },
         "policy": {
             "advisories": {
                 "block": false
             }
-        }
+        },
+        "sort-packages": true
     },
-    "minimum-stability": "stable",
     "prefer-stable": true
 }

@@ -1,10 +1,13 @@
 <?php
 
-namespace Pharaonic\Laravel\Hijri\Tests;
+declare(strict_types=1);
+
+namespace Pharaonic\Laravel\Hijri\Tests\Feature;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Blade;
+use Pharaonic\Laravel\Hijri\Tests\TestCase;
 
 final class HijriDateComponentTest extends TestCase
 {
