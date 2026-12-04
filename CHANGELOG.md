@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## 12.2.0 - Unreleased
+
+### Added
+
+- Laravel Boost resources: a `resources/boost/guidelines/core.blade.php` guideline and a `hijri-development` skill, installed by `php artisan boost:install` on Laravel 12.41.1 and later (Boost 2 installs both, Boost 1 the guideline only). The docs have an AI Ready section.
+
+### Compatibility
+
+- The package's own tests run on Pest (`pestphp/pest` ^3.8 || ^4.0, development only) with the same coverage; `composer test` runs `vendor/bin/pest`. Nothing changes for applications.
+
 ## 12.1.0 - 2026-12-04
 
 ### Added
