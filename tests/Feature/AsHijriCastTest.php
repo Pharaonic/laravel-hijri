@@ -2,174 +2,125 @@
 
 declare(strict_types=1);
 
-namespace Pharaonic\Laravel\Hijri\Tests\Feature;
-
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\App;
-use InvalidArgumentException;
 use Pharaonic\Hijri\Hijri;
-use Pharaonic\Laravel\Hijri\Casts\AsHijri;
-use Pharaonic\Laravel\Hijri\Tests\TestCase;
-
-final class AsHijriCastTest extends TestCase
-{
-    public function test_it_reads_a_gregorian_value_as_hijri(): void
-    {
-        $dueDate = $this->loadedInvoice('2024-03-11 00:00:00')->due_date;
-
-        $this->assertInstanceOf(Hijri::class, $dueDate);
-        $this->assertSame('1445-09-01', $dueDate->format('Y-m-d'));
-    }
-
-    public function test_it_keeps_null_values(): void
-    {
-        $invoice = new Invoice(['due_date' => null]);
-
-        $this->assertNull($invoice->due_date);
-        $this->assertNull($invoice->getAttributes()['due_date']);
-        $this->assertNull($this->loadedInvoice(null)->due_date);
-    }
-
-    public function test_it_stores_a_carbon_value_as_gregorian(): void
-    {
-        $invoice = new Invoice(['due_date' => Carbon::parse('2024-03-11 10:30:00')]);
-
-        $this->assertSame('2024-03-11 10:30:00', $invoice->getAttributes()['due_date']);
-    }
-
-    public function test_it_stores_a_gregorian_string_as_gregorian(): void
-    {
-        $invoice = new Invoice(['due_date' => '2024-03-11']);
-
-        $this->assertSame('2024-03-11 00:00:00', $invoice->getAttributes()['due_date']);
-    }
-
-    public function test_it_reads_every_string_as_gregorian(): void
-    {
-        $invoice = new Invoice(['due_date' => '1445-09-01']);
-
-        $this->assertSame('1445-09-01 00:00:00', $invoice->getAttributes()['due_date']);
-    }
-
-    public function test_it_stores_a_hijri_string_parsed_with_parse_hijri(): void
-    {
-        $invoice = new Invoice(['due_date' => Carbon::parseHijri('1445-09-01')]);
-
-        $this->assertSame('2024-03-11 00:00:00', $invoice->getAttributes()['due_date']);
-    }
-
-    public function test_it_converts_a_hijri_value_back_to_gregorian(): void
-    {
-        $invoice = new Invoice(['due_date' => Hijri::fromGregorian('2024-03-11 14:30:00')]);
-
-        $this->assertSame('2024-03-11 14:30:00', $invoice->getAttributes()['due_date']);
-    }
-
-    public function test_it_keeps_the_date_of_a_hijri_value_with_a_per_call_adjustment(): void
-    {
-        $invoice = new Invoice(['due_date' => Hijri::fromGregorian('2024-03-11 14:30:00', null, 1)]);
-
-        $this->assertSame('2024-03-11 14:30:00', $invoice->getAttributes()['due_date']);
-    }
-
-    public function test_it_stores_a_changed_hijri_value_as_its_new_date(): void
-    {
-        $dueDate = Hijri::fromGregorian('2024-03-11 00:00:00')->setTime(9, 15);
-
-        $invoice = new Invoice(['due_date' => $dueDate]);
-
-        $this->assertSame('2024-03-11 09:15:00', $invoice->getAttributes()['due_date']);
-    }
-
-    public function test_it_stores_a_read_value_after_hijri_date_math(): void
-    {
-        $invoice = $this->loadedInvoice('2024-03-20 10:00:00');
-
-        $invoice->due_date = $invoice->due_date?->addMonth();
-        $this->assertSame('2024-04-19 10:00:00', $invoice->getAttributes()['due_date']);
-
-        $invoice->due_date = $invoice->due_date?->startOfMonth();
-        $this->assertSame('2024-04-10 00:00:00', $invoice->getAttributes()['due_date']);
-    }
-
-    public function test_it_serializes_as_a_hijri_date_string(): void
-    {
-        $invoice = $this->loadedInvoice('2024-03-11 00:00:00');
-
-        $this->assertSame('1445-09-01', $invoice->toArray()['due_date']);
-        $this->assertStringContainsString('"due_date":"1445-09-01"', $invoice->toJson());
-    }
-
-    public function test_changing_a_read_value_does_not_change_the_stored_value(): void
-    {
-        $invoice = $this->loadedInvoice('2024-03-11 00:00:00');
-
-        $invoice->due_date?->addYear();
-
-        // getAttributes() returns exactly what save() would write.
-        $this->assertSame('2024-03-11 00:00:00', $invoice->getAttributes()['due_date']);
-        $this->assertFalse($invoice->isDirty('due_date'));
-    }
-
-    public function test_it_rejects_an_invalid_date_string(): void
-    {
-        $this->expectException(InvalidFormatException::class);
-
-        new Invoice(['due_date' => 'not a date']);
-    }
-
-    public function test_it_reads_a_numeric_value_as_a_unix_timestamp(): void
-    {
-        $invoice = (new Invoice)->setRawAttributes(['due_date' => 1710115200], true);
-
-        $this->assertInstanceOf(Hijri::class, $invoice->due_date);
-        $this->assertSame('2024-03-11', $invoice->due_date->toGregorian()->toDateString());
-    }
-
-    public function test_it_explains_an_unreadable_value_in_english(): void
-    {
-        App::setLocale('en');
-
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The due_date attribute cannot be read as a Hijri date from a value of type bool.');
-
-        (new Invoice)->setRawAttributes(['due_date' => true], true)->due_date;
-    }
-
-    public function test_it_explains_an_unreadable_value_in_arabic(): void
-    {
-        App::setLocale('ar');
-
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('لا يمكن قراءة الحقل due_date كتاريخ هجري من قيمة من النوع bool.');
-
-        (new Invoice)->setRawAttributes(['due_date' => true], true)->due_date;
-    }
-
-    /**
-     * Build an invoice as if it was loaded from the database.
-     */
-    private function loadedInvoice(?string $dueDate): Invoice
-    {
-        return (new Invoice)->setRawAttributes(['due_date' => $dueDate], true);
-    }
-}
+use Pharaonic\Laravel\Hijri\Tests\Fixtures\Invoice;
 
 /**
- * @property Hijri|null $due_date
+ * Build an invoice as if it was loaded from the database.
  */
-class Invoice extends Model
+function loadedInvoice(?string $dueDate): Invoice
 {
-    public $timestamps = false;
-
-    protected $guarded = [];
-
-    protected function casts(): array
-    {
-        return [
-            'due_date' => AsHijri::class,
-        ];
-    }
+    return (new Invoice)->setRawAttributes(['due_date' => $dueDate], true);
 }
+
+test('it reads a Gregorian value as Hijri', function () {
+    $dueDate = loadedInvoice('2024-03-11 00:00:00')->due_date;
+
+    expect($dueDate)->toBeInstanceOf(Hijri::class)
+        ->and($dueDate?->format('Y-m-d'))->toBe('1445-09-01');
+});
+
+test('it keeps null values', function () {
+    $invoice = new Invoice(['due_date' => null]);
+
+    expect($invoice->due_date)->toBeNull()
+        ->and($invoice->getAttributes()['due_date'])->toBeNull()
+        ->and(loadedInvoice(null)->due_date)->toBeNull();
+});
+
+test('it stores a Carbon value as Gregorian', function () {
+    $invoice = new Invoice(['due_date' => Carbon::parse('2024-03-11 10:30:00')]);
+
+    expect($invoice->getAttributes()['due_date'])->toBe('2024-03-11 10:30:00');
+});
+
+test('it stores a Gregorian string as Gregorian', function () {
+    $invoice = new Invoice(['due_date' => '2024-03-11']);
+
+    expect($invoice->getAttributes()['due_date'])->toBe('2024-03-11 00:00:00');
+});
+
+test('it reads every string as Gregorian', function () {
+    $invoice = new Invoice(['due_date' => '1445-09-01']);
+
+    expect($invoice->getAttributes()['due_date'])->toBe('1445-09-01 00:00:00');
+});
+
+test('it stores a Hijri string parsed with parseHijri()', function () {
+    $invoice = new Invoice(['due_date' => Carbon::parseHijri('1445-09-01')]);
+
+    expect($invoice->getAttributes()['due_date'])->toBe('2024-03-11 00:00:00');
+});
+
+test('it converts a Hijri value back to Gregorian', function () {
+    $invoice = new Invoice(['due_date' => Hijri::fromGregorian('2024-03-11 14:30:00')]);
+
+    expect($invoice->getAttributes()['due_date'])->toBe('2024-03-11 14:30:00');
+});
+
+test('it keeps the date of a Hijri value with a per-call adjustment', function () {
+    $invoice = new Invoice(['due_date' => Hijri::fromGregorian('2024-03-11 14:30:00', null, 1)]);
+
+    expect($invoice->getAttributes()['due_date'])->toBe('2024-03-11 14:30:00');
+});
+
+test('it stores a changed Hijri value as its new date', function () {
+    $dueDate = Hijri::fromGregorian('2024-03-11 00:00:00')->setTime(9, 15);
+
+    $invoice = new Invoice(['due_date' => $dueDate]);
+
+    expect($invoice->getAttributes()['due_date'])->toBe('2024-03-11 09:15:00');
+});
+
+test('it stores a read value after Hijri date math', function () {
+    $invoice = loadedInvoice('2024-03-20 10:00:00');
+
+    $invoice->due_date = $invoice->due_date?->addMonth();
+    expect($invoice->getAttributes()['due_date'])->toBe('2024-04-19 10:00:00');
+
+    $invoice->due_date = $invoice->due_date?->startOfMonth();
+    expect($invoice->getAttributes()['due_date'])->toBe('2024-04-10 00:00:00');
+});
+
+test('it serializes as a Hijri date string', function () {
+    $invoice = loadedInvoice('2024-03-11 00:00:00');
+
+    expect($invoice->toArray()['due_date'])->toBe('1445-09-01')
+        ->and($invoice->toJson())->toContain('"due_date":"1445-09-01"');
+});
+
+test('changing a read value does not change the stored value', function () {
+    $invoice = loadedInvoice('2024-03-11 00:00:00');
+
+    $invoice->due_date?->addYear();
+
+    // getAttributes() returns exactly what save() would write.
+    expect($invoice->getAttributes()['due_date'])->toBe('2024-03-11 00:00:00')
+        ->and($invoice->isDirty('due_date'))->toBeFalse();
+});
+
+test('it rejects an invalid date string', function () {
+    new Invoice(['due_date' => 'not a date']);
+})->throws(InvalidFormatException::class);
+
+test('it reads a numeric value as a Unix timestamp', function () {
+    $invoice = (new Invoice)->setRawAttributes(['due_date' => 1710115200], true);
+
+    expect($invoice->due_date)->toBeInstanceOf(Hijri::class)
+        ->and($invoice->due_date?->toGregorian()->toDateString())->toBe('2024-03-11');
+});
+
+test('it explains an unreadable value in English', function () {
+    App::setLocale('en');
+
+    (new Invoice)->setRawAttributes(['due_date' => true], true)->due_date;
+})->throws(InvalidArgumentException::class, 'The due_date attribute cannot be read as a Hijri date from a value of type bool.');
+
+test('it explains an unreadable value in Arabic', function () {
+    App::setLocale('ar');
+
+    (new Invoice)->setRawAttributes(['due_date' => true], true)->due_date;
+})->throws(InvalidArgumentException::class, 'لا يمكن قراءة الحقل due_date كتاريخ هجري من قيمة من النوع bool.');

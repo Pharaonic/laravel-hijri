@@ -2,51 +2,40 @@
 
 declare(strict_types=1);
 
-namespace Pharaonic\Laravel\Hijri\Tests\Feature;
-
 use Carbon\Carbon;
 use Illuminate\Support\Facades\App;
 use Pharaonic\Laravel\Hijri\Support\HijriFormatter;
-use Pharaonic\Laravel\Hijri\Tests\TestCase;
 
-final class HijriFormatterTest extends TestCase
-{
-    public function test_it_returns_an_empty_string_for_null_and_empty_dates(): void
-    {
-        $this->assertSame('', HijriFormatter::format(null));
-        $this->assertSame('', HijriFormatter::format(''));
-    }
+test('it returns an empty string for null and empty dates', function () {
+    expect(HijriFormatter::format(null))->toBe('')
+        ->and(HijriFormatter::format(''))->toBe('');
+});
 
-    public function test_it_uses_the_configured_format_and_the_app_locale(): void
-    {
-        App::setLocale('en');
+test('it uses the configured format and the app locale', function () {
+    App::setLocale('en');
 
-        $this->assertSame('1 Ramadan 1445', HijriFormatter::format(Carbon::parse('2024-03-11 10:30:00')));
+    expect(HijriFormatter::format(Carbon::parse('2024-03-11 10:30:00')))->toBe('1 Ramadan 1445');
 
-        config(['pharaonic.hijri.format' => 'YYYY/MM/DD']);
+    config(['pharaonic.hijri.format' => 'YYYY/MM/DD']);
 
-        $this->assertSame('1445/09/01', HijriFormatter::format('2024-03-11'));
-    }
+    expect(HijriFormatter::format('2024-03-11'))->toBe('1445/09/01');
+});
 
-    public function test_it_accepts_an_explicit_format_locale_and_adjustment(): void
-    {
-        $this->assertSame('الاثنين 1 رَمضان 1445', HijriFormatter::format('2024-03-11', 'dddd D MMMM YYYY', 'ar'));
-        $this->assertSame('1445-09-02', HijriFormatter::format('2024-03-11', 'YYYY-MM-DD', 'en', 0));
-    }
+test('it accepts an explicit format, locale and adjustment', function () {
+    expect(HijriFormatter::format('2024-03-11', 'dddd D MMMM YYYY', 'ar'))->toBe('الاثنين 1 رَمضان 1445')
+        ->and(HijriFormatter::format('2024-03-11', 'YYYY-MM-DD', 'en', 0))->toBe('1445-09-02');
+});
 
-    public function test_a_per_call_adjustment_does_not_change_the_global_one(): void
-    {
-        HijriFormatter::format('2024-03-11', null, null, 2);
+test('a per-call adjustment does not change the global one', function () {
+    HijriFormatter::format('2024-03-11', null, null, 2);
 
-        $this->assertSame(-1, Carbon::getHijriAdjustment());
-    }
+    expect(Carbon::getHijriAdjustment())->toBe(-1);
+});
 
-    public function test_consecutive_calls_follow_the_current_locale(): void
-    {
-        App::setLocale('ar');
-        $this->assertSame('1 رَمضان 1445', HijriFormatter::format('2024-03-11'));
+test('consecutive calls follow the current locale', function () {
+    App::setLocale('ar');
+    expect(HijriFormatter::format('2024-03-11'))->toBe('1 رَمضان 1445');
 
-        App::setLocale('en');
-        $this->assertSame('1 Ramadan 1445', HijriFormatter::format('2024-03-11'));
-    }
-}
+    App::setLocale('en');
+    expect(HijriFormatter::format('2024-03-11'))->toBe('1 Ramadan 1445');
+});
