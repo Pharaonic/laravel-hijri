@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Hijri;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 use Pharaonic\Hijri\Hijri;
 use Pharaonic\Hijri\HijriCarbon;
@@ -24,16 +27,16 @@ class HijriServiceProvider extends ServiceProvider
     {
         Carbon::mixin(HijriCarbon::class);
 
-        Hijri::getInstance()->setHijriAdjustment(
-            (int) $this->app->make('config')->get('pharaonic.hijri.adjustment', -1)
-        );
+        $adjustment = Config::get('pharaonic.hijri.adjustment', -1);
+
+        Hijri::getInstance()->setHijriAdjustment(is_scalar($adjustment) || $adjustment === null ? (int) $adjustment : -1);
 
         $this->loadTranslationsFrom(
             __DIR__.'/../resources/lang',
             'hijri'
         );
 
-        Blade::directive('hijri', function ($expression) {
+        Blade::directive('hijri', static function (string $expression): string {
             return '<?php echo e(\\'.HijriFormatter::class.'::format('.$expression.')); ?>';
         });
 
