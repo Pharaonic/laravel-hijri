@@ -2,7 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
-## 10.1.1 - Unreleased
+## 10.2.0 - Unreleased
+
+### Added
+
+- Laravel Boost resources: a `resources/boost/guidelines/core.blade.php` guideline, installed by `php artisan boost:install` with Boost 1 on Laravel 10.49 and later, and a `hijri-development` skill, a Boost 2 addition that Laravel 10 does not install. The docs have an AI Ready section.
 
 ### Compatibility
 
