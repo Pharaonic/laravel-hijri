@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
   - name: Documentation
     url: https://pharaonic.dev/packages/laravel/hijri
-    about: Read the Pharaonic documentation.
-  - name: Community support
-    url: https://discord.gg/XQG9RhvEvf
-    about: Get help from the Pharaonic Discord community.
+    about: Check the documentation before opening an issue.
+  - name: Security vulnerability
+    url: https://github.com/Pharaonic/laravel-hijri/security
+    about: Do not report security vulnerabilities in public issues.

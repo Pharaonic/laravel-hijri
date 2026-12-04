@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## 10.1.0 - Unreleased
+
+### Added
+
+- An upgrade guide in the docs, and `SUPPORT.md` and `MAINTAINING.md`.
+
+### Changed
+
+- Every PHP file declares `strict_types=1`. Calls from your code and compiled views keep their own typing mode.
+- `HijriDateRule::message()` declares `string` as its return type (it always returned a string). The class is `final`, so nothing can override it.
+- A non-scalar `pharaonic.hijri.adjustment` falls back to `-1`, and a non-scalar `pharaonic.hijri.format` to `D MMMM YYYY`, instead of being cast. Scalar values behave as before.
+
+### Fixed
+
+- The validation docs said a blank string fails `HijriDateRule`. Laravel skips rule objects on blank strings unless the field is `required`; the docs now say so.
+
+### Compatibility
+
+- Requires `illuminate/translation` and `illuminate/view` (used through the `Lang` and `Blade` facades) instead of the unused `illuminate/database`. Laravel applications already include all three.
+- Development: `laravel/pint` ^1.20, `phpstan/phpstan` ^2.1.1 and `phpunit/phpunit` ^9.6.33 (the PHPUnit security floor). The Laravel 10 framework-tree advisories are listed in `config.policy.advisories.ignore`, because no Laravel 10 release fixes them; this only affects the package's own development install.
+- PHPStan runs at level `max`; `composer check` validates Composer metadata, checks style, analyses, tests, and audits dependencies.
+- CI runs staged validation, style, analysis, tests on lowest and highest dependencies (Ubuntu and Windows), security audit and archive checks, then a final quality gate.
+
 ## 10.0.4 - 2026-10-08
 
 ### Documentation

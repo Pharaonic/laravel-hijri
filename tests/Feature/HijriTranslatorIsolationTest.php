@@ -1,11 +1,14 @@
 <?php
 
-namespace Pharaonic\Laravel\Hijri\Tests;
+declare(strict_types=1);
+
+namespace Pharaonic\Laravel\Hijri\Tests\Feature;
 
 use Carbon\Carbon;
 use Carbon\Laravel\ServiceProvider as CarbonServiceProvider;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Blade;
+use Pharaonic\Laravel\Hijri\Tests\TestCase;
 
 /**
  * Hijri dates must not change how Gregorian dates on the same page (or in the
