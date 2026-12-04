@@ -34,6 +34,7 @@
     "require-dev": {
         "laravel/pint": "^1.5",
         "orchestra/testbench": "^5.20",
+        "pestphp/pest": "^1.23",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^9.6.33"
     },
@@ -55,7 +56,7 @@
         }
     },
     "scripts": {
-        "test": "@php vendor/bin/phpunit",
+        "test": "@php vendor/bin/pest",
         "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",
         "format": "@php vendor/bin/pint",
         "format:check": "@php vendor/bin/pint --test",
@@ -69,6 +70,9 @@
         ]
     },
     "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
         "audit": {
             "abandoned": "report"
         },
