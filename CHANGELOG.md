@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Supports PHP 8.6, with `pharaonic/php-hijri` 8.6.3+ (the 8.6 release with `Hijri::toGregorian()` and Hijri date math).
 - Laravel Boost resources: a `resources/boost/guidelines/core.blade.php` guideline and a `hijri-development` skill, installed by `php artisan boost:install`. The docs have an AI Ready section.
 
 ### Compatibility
