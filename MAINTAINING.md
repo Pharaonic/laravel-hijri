@@ -25,7 +25,8 @@ Configuration keys (`pharaonic.hijri.*`), publish tags, and registered Blade, Ar
 ## Package-specific constraints
 
 - The provider sets the process-wide php-hijri adjustment once per boot. A runtime `config()` change does not affect it; this is documented behavior.
-- Every line still runs PHPUnit; `6.x` keeps it for good (Pest cannot install on Laravel 6), and the later lines move to Pest in a dedicated migration.
+- The tests run on Pest from `7.x`; `6.x` keeps PHPUnit for good (Pest cannot install on Laravel 6), so a test ported to `6.x` is rewritten as a PHPUnit class. Tests that change the Testbench application (`getEnvironmentSetUp()`, `getPackageProviders()`) do it through a trait in `tests/Concerns`, used by that test file.
+- From `10.x` on, the package ships Laravel Boost resources: `resources/boost/guidelines/core.blade.php` and `resources/boost/skills/hijri-development/SKILL.md`, checked by `tests/Unit/BoostResourcesTest.php`. They describe only public API available at the line's lowest dependencies, stay the same on every line from `10.x` except the guideline's note on which Boost installs the skill (and the `AsHijri` cast from `13.x`), and change with the API. The guideline is a Blade file: the directive and component names appear outside `@verbatim` only without `@` or `<x-`, or Boost would compile them. The lines below `10.x` have none, because Boost needs Laravel 10.
 - Translations publish to `resourcePath('lang/vendor/hijri')` before `9.x` and to `lang_path('vendor/hijri')` from `9.x`.
 
 ## Branch notes

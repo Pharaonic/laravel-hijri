@@ -23,4 +23,7 @@ items:
   - icon: translate
     title: Arabic Month Names
     text: Arabic locales get `رَمضان`, every other locale gets `Ramadan`.
+  - icon: bot
+    title: AI Ready
+    text: "Ships a Laravel Boost guideline, installed by `php artisan boost:install`, so Claude Code, Cursor, Codex or Copilot know the package; the `hijri-development` skill is a Boost 2 addition."
 ---
