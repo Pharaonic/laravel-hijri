@@ -8,6 +8,7 @@
   - [Blade Component](#blade-component)
   - [Validation](#validation)
   - [Localization](#localization)
+  - [AI Ready](#ai-ready)
 - API Reference
   - [Methods & Classes](#api-reference)
 - Examples
