@@ -2,114 +2,71 @@
 
 declare(strict_types=1);
 
-namespace Pharaonic\Laravel\Hijri\Tests\Feature;
-
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Validator;
 use Pharaonic\Laravel\Hijri\Rules\HijriDateRule;
-use Pharaonic\Laravel\Hijri\Tests\TestCase;
 
-final class HijriDateTest extends TestCase
-{
-    public function test_it_accepts_a_valid_hijri_date(): void
-    {
-        $validator = Validator::make([
-            'date' => '1445-09-01',
-        ], [
-            'date' => [new HijriDateRule()],
-        ]);
+test('it accepts a valid hijri date', function () {
+    $validator = Validator::make(['date' => '1445-09-01'], ['date' => [new HijriDateRule()]]);
 
-        $this->assertTrue($validator->passes());
-    }
+    expect($validator->passes())->toBeTrue();
+});
 
-    public function test_it_rejects_an_invalid_hijri_date(): void
-    {
-        $validator = Validator::make([
-            'date' => '1445-02-30',
-        ], [
-            'date' => [new HijriDateRule()],
-        ]);
+test('it rejects an invalid hijri date', function () {
+    $validator = Validator::make(['date' => '1445-02-30'], ['date' => [new HijriDateRule()]]);
 
-        $this->assertTrue($validator->fails());
-    }
+    expect($validator->fails())->toBeTrue();
+});
 
-    public function test_it_rejects_an_invalid_format(): void
-    {
-        $validator = Validator::make([
-            'date' => '01/09/1445',
-        ], [
-            'date' => [new HijriDateRule()],
-        ]);
+test('it rejects an invalid format', function () {
+    $validator = Validator::make(['date' => '01/09/1445'], ['date' => [new HijriDateRule()]]);
 
-        $this->assertTrue($validator->fails());
-    }
+    expect($validator->fails())->toBeTrue();
+});
 
-    public function test_it_accepts_the_30th_of_dhu_al_hijjah_in_a_leap_year(): void
-    {
-        $validator = Validator::make([
-            'date' => '1425-12-30',
-        ], [
-            'date' => [new HijriDateRule()],
-        ]);
+test('it accepts the 30th of Dhu al-Hijjah in a leap year', function () {
+    $validator = Validator::make(['date' => '1425-12-30'], ['date' => [new HijriDateRule()]]);
 
-        $this->assertTrue($validator->passes());
-    }
+    expect($validator->passes())->toBeTrue();
+});
 
-    public function test_it_rejects_the_30th_of_dhu_al_hijjah_in_a_common_year(): void
-    {
-        $validator = Validator::make([
-            'date' => '1426-12-30',
-        ], [
-            'date' => [new HijriDateRule()],
-        ]);
+test('it rejects the 30th of Dhu al-Hijjah in a common year', function () {
+    $validator = Validator::make(['date' => '1426-12-30'], ['date' => [new HijriDateRule()]]);
 
-        $this->assertTrue($validator->fails());
-    }
+    expect($validator->fails())->toBeTrue();
+});
 
-    public function test_the_rule_itself_rejects_blank_and_non_string_values(): void
-    {
-        $rule = new HijriDateRule();
+test('the rule itself rejects blank and non-string values', function () {
+    $rule = new HijriDateRule();
 
-        $this->assertFalse($rule->passes('date', ''));
-        $this->assertFalse($rule->passes('date', '   '));
-        $this->assertFalse($rule->passes('date', null));
-        $this->assertFalse($rule->passes('date', 123));
-    }
+    expect($rule->passes('date', ''))->toBeFalse()
+        ->and($rule->passes('date', '   '))->toBeFalse()
+        ->and($rule->passes('date', null))->toBeFalse()
+        ->and($rule->passes('date', 123))->toBeFalse();
+});
 
-    public function test_laravel_skips_the_rule_for_a_blank_string_unless_required(): void
-    {
-        $this->assertTrue(Validator::make(['date' => '   '], ['date' => [new HijriDateRule()]])->passes());
-        $this->assertTrue(Validator::make(['date' => null], ['date' => ['nullable', new HijriDateRule()]])->passes());
-        $this->assertTrue(Validator::make(['date' => '   '], ['date' => ['required', new HijriDateRule()]])->fails());
-    }
+test('Laravel skips the rule for a blank string unless required', function () {
+    expect(Validator::make(['date' => '   '], ['date' => [new HijriDateRule()]])->passes())->toBeTrue()
+        ->and(Validator::make(['date' => null], ['date' => ['nullable', new HijriDateRule()]])->passes())->toBeTrue()
+        ->and(Validator::make(['date' => '   '], ['date' => ['required', new HijriDateRule()]])->fails())->toBeTrue();
+});
 
-    public function test_it_has_an_english_message(): void
-    {
-        App::setLocale('en');
+test('it has an English message', function () {
+    App::setLocale('en');
 
-        $this->assertSame('The date must be a valid Hijri date.', $this->firstError());
-    }
+    expect(firstHijriDateError())->toBe('The date must be a valid Hijri date.');
+});
 
-    public function test_it_has_an_arabic_message(): void
-    {
-        App::setLocale('ar');
+test('it has an Arabic message', function () {
+    App::setLocale('ar');
 
-        $this->assertSame('يجب أن يكون حقل date تاريخًا هجريًا صالحًا.', $this->firstError());
-    }
+    expect(firstHijriDateError())->toBe('يجب أن يكون حقل date تاريخًا هجريًا صالحًا.');
+});
 
-    public function test_the_message_follows_locale_switches(): void
-    {
-        App::setLocale('ar');
-        $this->assertSame('يجب أن يكون حقل date تاريخًا هجريًا صالحًا.', $this->firstError());
+test('the message follows locale switches', function () {
+    App::setLocale('ar');
+    expect(firstHijriDateError())->toBe('يجب أن يكون حقل date تاريخًا هجريًا صالحًا.');
 
-        App::setLocale('en');
-        $this->assertSame('The date must be a valid Hijri date.', $this->firstError());
-    }
-
-    private function firstError(): string
-    {
-        return (string) Validator::make(['date' => '1445-02-30'], ['date' => [new HijriDateRule()]])
-            ->errors()
-            ->first('date');
-    }
-}
+    App::setLocale('en');
+    expect(firstHijriDateError())->toBe('The date must be a valid Hijri date.');
+});
