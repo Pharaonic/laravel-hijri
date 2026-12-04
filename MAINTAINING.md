@@ -25,7 +25,7 @@ Configuration keys (`pharaonic.hijri.*`), publish tags, and registered Blade, Ar
 ## Package-specific constraints
 
 - The provider sets the process-wide php-hijri adjustment once per boot. A runtime `config()` change does not affect it; this is documented behavior.
-- Every line still runs PHPUnit; `6.x` keeps it for good (Pest cannot install on Laravel 6), and the later lines move to Pest in a dedicated migration.
+- The tests run on Pest from `7.x`; `6.x` keeps PHPUnit for good (Pest cannot install on Laravel 6), so a test ported to `6.x` is rewritten as a PHPUnit class. Tests that change the Testbench application (`getEnvironmentSetUp()`, `getPackageProviders()`) do it through a trait in `tests/Concerns`, used by that test file.
 - Translations publish to `resourcePath('lang/vendor/hijri')` before `9.x` and to `lang_path('vendor/hijri')` from `9.x`.
 
 ## Branch notes
