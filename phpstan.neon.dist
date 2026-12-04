@@ -1,6 +1,5 @@
 parameters:
-    level: 8
+    level: max
     paths:
         - src
-    tmpDir: .phpstan
-    treatPhpDocTypesAsCertain: false
+    tmpDir: .phpstan-cache
