@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Hijri\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
@@ -32,11 +34,11 @@ final class HijriDateRule implements Rule
 
     /**
      * Get the validation error message.
-     *
-     * @return string|array<string>
      */
-    public function message(): string|array
+    public function message(): string
     {
-        return Lang::get('hijri::validation.hijri_date');
+        $message = Lang::get('hijri::validation.hijri_date');
+
+        return is_string($message) ? $message : 'hijri::validation.hijri_date';
     }
 }
