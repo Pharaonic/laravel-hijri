@@ -19,13 +19,13 @@ breadcrumbs:
 card:
   topic: localization
   icon: clock
-  tags: hijri islamic calendar carbon date conversion arabic ramadan blade component validation
+  tags: hijri islamic calendar carbon date conversion arabic ramadan blade component validation ai-ready laravel-boost
   description: Hijri dates for Laravel. Convert Carbon dates both ways, print them with @hijri, and validate Hijri input.
 
 seo:
   title: "{package.fullName} - Hijri (Islamic) Calendar Package for Laravel"
   description: "{package.name} is a Laravel package for converting Carbon dates to and from the Hijri (Islamic) calendar, with a Blade directive and component, a validation rule and Arabic month names. {package.downloadsShort}+ downloads, {package.license} licensed."
-  keywords: laravel hijri, hijri date, islamic calendar, hijri carbon, gregorian to hijri, hijri to gregorian, laravel islamic date, hijri validation, arabic date
+  keywords: laravel hijri, hijri date, islamic calendar, hijri carbon, gregorian to hijri, hijri to gregorian, laravel islamic date, hijri validation, arabic date, laravel boost, ai ready
   author: Pharaonic
   images:
     - "{package.cover}"
