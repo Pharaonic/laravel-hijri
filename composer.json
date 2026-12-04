@@ -27,18 +27,19 @@
         "source": "https://github.com/Pharaonic/laravel-hijri"
     },
     "require": {
-        "php": ">=8.3 <8.6",
+        "php": ">=8.3 <8.7",
         "illuminate/contracts": "^13.0",
         "illuminate/support": "^13.0",
         "illuminate/translation": "^13.0",
         "illuminate/view": "^13.0",
-        "pharaonic/php-hijri": "~8.3.6 || ~8.4.6 || ~8.5.6"
+        "pharaonic/php-hijri": "~8.3.6 || ~8.4.6 || ~8.5.6 || ~8.6.3"
     },
     "require-dev": {
-        "laravel/pint": "^1.21",
+        "laravel/pint": "^1.30.6",
         "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^4.0 || ^5.3.4",
         "phpstan/phpstan": "^2.1.33",
-        "phpunit/phpunit": "^12.5.8 || ^13.0"
+        "phpunit/phpunit": "^12.5.8 || ^13.4.5"
     },
     "autoload": {
         "psr-4": {
@@ -58,7 +59,7 @@
         }
     },
     "scripts": {
-        "test": "@php vendor/bin/phpunit",
+        "test": "@php vendor/bin/pest",
         "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",
         "format": "@php vendor/bin/pint",
         "format:check": "@php vendor/bin/pint --test",
@@ -72,6 +73,9 @@
         ]
     },
     "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
         "audit": {
             "abandoned": "report"
         },

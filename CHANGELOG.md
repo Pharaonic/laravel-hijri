@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## 13.3.0 - Unreleased
+
+### Added
+
+- Supports PHP 8.6, with `pharaonic/php-hijri` 8.6.3+ (the 8.6 release with `Hijri::toGregorian()` and Hijri date math).
+- Laravel Boost resources: a `resources/boost/guidelines/core.blade.php` guideline and a `hijri-development` skill, installed by `php artisan boost:install`. The docs have an AI Ready section.
+
+### Compatibility
+
+- The package's own tests run on Pest (`pestphp/pest` ^4.0, or ^5.3.4 on PHP 8.6; development only) with the same coverage; `composer test` runs `vendor/bin/pest`. Nothing changes for applications.
+
 ## 13.2.0 - 2026-12-04
 
 ### Added
