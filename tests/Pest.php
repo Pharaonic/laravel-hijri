@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Validator;
 use Pharaonic\Laravel\Hijri\Rules\HijriDateRule;
 use Pharaonic\Laravel\Hijri\Tests\TestCase;
 
-uses(TestCase::class)->in('Feature');
+uses(TestCase::class)->in('Feature', 'Unit');
 
 /**
  * Compile a Blade string and render it with the given variables.
