@@ -2,7 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
-## 13.2.1 - Unreleased
+## 13.3.0 - Unreleased
+
+### Added
+
+- Laravel Boost resources: a `resources/boost/guidelines/core.blade.php` guideline and a `hijri-development` skill, installed by `php artisan boost:install`. The docs have an AI Ready section.
 
 ### Compatibility
 
