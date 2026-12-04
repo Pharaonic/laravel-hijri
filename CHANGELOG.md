@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 10.1.1 - Unreleased
+
+### Compatibility
+
+- The package's own tests run on Pest (`pestphp/pest` ^1.23, development only) with the same coverage; `composer test` runs `vendor/bin/pest`. Nothing changes for applications.
+
 ## 10.1.0 - 2026-12-04
 
 ### Added
